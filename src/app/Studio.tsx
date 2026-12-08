@@ -4,11 +4,13 @@ import { ExportPanel } from '../features/export';
 import { InspectionPanel, SideSwitch } from '../features/inspection';
 import { WarpPanel } from '../features/warp';
 import { FabricCanvas, ReplayBar } from '../features/weave';
+import { RepairLegend, RepairRehearsal, useRepairSession } from '../features/repair';
 import { useLoom } from './useLoom';
 
 export function Studio() {
   const loom = useLoom();
   const { document, cell } = loom;
+  const repair = useRepairSession(document, cell);
 
   return (
     <>
@@ -43,11 +45,13 @@ export function Studio() {
                 <span>{loom.side === 'face' ? document.warp.length : '01'}</span>
               </div>
               <FabricCanvas document={document} side={loom.side} active={cell} issues={loom.issues}
-                replay={loom.replay} onSelect={loom.select} />
+                replay={loom.replay} repair={repair.view} breakPicking={repair.pickMode}
+                onSelect={loom.select} onBreakPick={repair.pickBreak} />
               <div className="fabric-labels">
                 <span data-testid="active-cell">第 {cell.row + 1} 行 · 第 {cell.end + 1} 根经线</span>
                 <span><i />过长浮线</span>
               </div>
+              <RepairLegend view={repair.view} />
             </div>
             <ReplayBar replay={loom.replay} row={cell.row} rows={document.picks.length} onRow={loom.selectRow}
               onPlay={loom.play} onStep={loom.step} onClose={loom.closeReplay} />
@@ -62,6 +66,8 @@ export function Studio() {
             <ExportPanel document={document} side={loom.side} />
           </aside>
         </div>
+
+        <RepairRehearsal document={document} session={repair} />
       </main>
     </>
   );

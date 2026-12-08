@@ -1,6 +1,8 @@
 import type { FabricCell, FloatIssue, Side } from '../../../shared/document';
 import { screenEnd } from '../../../shared/coordinates';
 import type { Replay } from '../model/replay';
+import type { RepairView } from '../../repair/model/repair';
+import { drawRepairMarks } from '../../repair/lib/repairMarks';
 
 export function drawOverlay(
   context: CanvasRenderingContext2D,
@@ -10,6 +12,7 @@ export function drawOverlay(
   ends: number,
   unit: number,
   replay: Replay | null,
+  repair: RepairView | null = null,
 ) {
   const width = ends * unit;
   context.clearRect(0, 0, context.canvas.width, context.canvas.height);
@@ -38,4 +41,6 @@ export function drawOverlay(
     context.strokeRect(left * unit + 2, row * unit + 2, wide * unit - 4, tall * unit - 4);
   }
   context.setLineDash([]);
+
+  if (repair) drawRepairMarks(context, repair, side, ends, unit);
 }
